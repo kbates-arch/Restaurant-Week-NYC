@@ -1,0 +1,135 @@
+/* ✅ UPDATED RESTAURANT DATA WITH VIEW COUNTS */
+const restaurantData = {
+"type": "FeatureCollection",
+"features": [
+  {
+    "type": "Feature",
+    "properties": {
+      "title": "Pho Grand",
+      "cuisine": "Vietnamese",
+      "views": 5054459, // Aggregated from JSON
+      "location": "277C Grand St, New York, NY 10002",
+      "category": "asian",
+      "image": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/42db4340b1014dd0dd00ec4c5971e476~tplv-tiktokx-cropcenter:720:720.jpeg"
+    },
+    "geometry": { "type": "Point", "coordinates": [-73.9918, 40.7176] }
+  },
+  {
+    "type": "Feature",
+    "properties": {
+      "title": "Naruto Ramen",
+      "cuisine": "Japanese Ramen",
+      "views": 4248399,
+      "location": "1596 3rd Ave, New York, NY 10128",
+      "category": "asian",
+      "image": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/7334945299141984299~tplv-tiktokx-cropcenter:720:720.jpeg"
+    },
+    "geometry": { "type": "Point", "coordinates": [-73.95, 40.78] }
+  },
+  {
+    "type": "Feature",
+    "properties": {
+      "title": "Berlin Currywurst",
+      "cuisine": "German Street Food",
+      "views": 2370884,
+      "location": "75 9th Ave (Chelsea Market), NY 10011",
+      "category": "german",
+      "image": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/20db67bf5b7a6219cc60065bd864243a~tplv-tiktokx-cropcenter:720:720.jpeg"
+    },
+    "geometry": { "type": "Point", "coordinates": [-74.0062, 40.7423] }
+  },
+  {
+    "type": "Feature",
+    "properties": {
+      "title": "Atomic Wings",
+      "cuisine": "Buffalo Wings",
+      "views": 2333511,
+      "location": "1227 Fulton St, Brooklyn, NY 11216",
+      "category": "wings",
+      "image": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-avt-0068/7b0a7accb3489a49cf7400f2d9bd965a~tplv-tiktokx-cropcenter:720:720.jpeg"
+    },
+    "geometry": { "type": "Point", "coordinates": [-73.9497, 40.6802] }
+  },
+  {
+    "type": "Feature",
+    "properties": {
+      "title": "Gray's Papaya",
+      "cuisine": "Hot Dogs",
+      "views": 1466290,
+      "location": "2090 Broadway, New York, NY 10023",
+      "category": "hotdog",
+      "image": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-avt-0068-tx2/54c657da4e0bf8c9ed17f020d5c28152~tplv-tiktokx-cropcenter:720:720.jpeg"
+    },
+    "geometry": { "type": "Point", "coordinates": [-73.9815, 40.7816] }
+  },
+  {
+    "type": "Feature",
+    "properties": {
+      "title": "Mah-Ze-Dahr Bakery",
+      "cuisine": "Bakery",
+      "views": 800266,
+      "location": "28 Greenwich Ave, New York, NY 10011",
+      "category": "bakery",
+      "image": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-avt-0068-tx2/8efd7468dca66e3b51ec165d201a0dce~tplv-tiktokx-cropcenter:720:720.jpeg"
+    },
+    "geometry": { "type": "Point", "coordinates": [-74.0, 40.735] }
+  }
+]
+};
+
+map.on('load', () => {
+  map.addSource('restaurants', { type: 'geojson', data: restaurantData });
+
+  /* 🔥 HEATMAP EFFECT: Radius scales with Views */
+  map.addLayer({
+    id: 'restaurant-points',
+    type: 'circle',
+    source: 'restaurants',
+    paint: {
+      'circle-radius': [
+        'interpolate',
+        ['linear'],
+        ['get', 'views'],
+        0, 8,            // 0 views = 8px radius
+        100000, 12,      // 100k views = 12px
+        1000000, 25,     // 1M views = 25px
+        5000000, 45      // 5M views = 45px
+      ],
+      'circle-color': [
+        'match', ['get', 'category'],
+        'wings', '#e63946',
+        'asian', '#9b5de5',
+        'german', '#f4a261',
+        'hotdog', '#2a9d8f',
+        'bakery', '#1d3557',
+        '#888'
+      ],
+      'circle-opacity': 0.7,
+      'circle-stroke-width': 2,
+      'circle-stroke-color': '#ffffff'
+    }
+  });
+
+  /* 📩 POPUP WITH VIEW COUNT */
+  map.on('click', 'restaurant-points', (e) => {
+    const props = e.features[0].properties;
+    const coords = e.features[0].geometry.coordinates.slice();
+
+    new mapboxgl.Popup()
+      .setLngLat(coords)
+      .setHTML(`
+        <div class="popup-wrapper vertical">
+          <div class="popup-container">
+            <img class="popup-image" src="${props.image}">
+            <div class="popup-text">
+              <div class="popup-title">${props.title}</div>
+              <div class="popup-artist">${props.cuisine}</div>
+              <div class="view-badge">🔥 ${props.views.toLocaleString()} Views</div>
+              <div class="popup-location">${props.location}</div>
+            </div>
+          </div>
+        </div>
+      `)
+      .addTo(map);
+  });
+});
